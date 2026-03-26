@@ -42,5 +42,9 @@ go.work
 /dist/
 /bin/
 
+# Docker
+*.dockerignore
+docker-compose.override.yml
+
 # 缓存目录
-/.cache/ 
+/.cache/

@@ -1,0 +1,35 @@
+services:
+  gitcode-mcp:
+    image: gitcode-org-com/gitcode-mcp:latest
+    container_name: gitcode-mcp
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - GITCODE_TOKEN=${GITCODE_TOKEN}
+      - GITCODE_API_URL=${GITCODE_API_URL:-https://api.gitcode.com/api/v5}
+      - MCP_TRANSPORT=${MCP_TRANSPORT:-stdio}
+      - MCP_SSE_PORT=${MCP_SSE_PORT:-8000}
+      - API_TIMEOUT=${API_TIMEOUT:-30}
+    volumes:
+      - ./data:/home/engine/project/data
+      - ./logs:/home/engine/project/logs
+    restart: unless-stopped
+
+    # STDIO 模式（默认，用于 AI IDE 集成）
+    stdin_open: true
+    tty: true
+
+    # SSE 模式网络配置
+    ports:
+      - "${MCP_SSE_PORT:-8000}:8000"
+    networks:
+      - gitcode-mcp-network
+
+networks:
+  gitcode-mcp-network:
+    driver: bridge
+
+volumes:
+  data:
+  logs:

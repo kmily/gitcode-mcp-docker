@@ -3,7 +3,7 @@ package tools
 import (
 	"encoding/json"
 	"fmt"
-	
+
 	"github.com/mark3labs/mcp-go/mcp"
 )
 
@@ -14,7 +14,7 @@ func FormatJSONResult(data interface{}) (*mcp.CallToolResult, error) {
 	if err != nil {
 		return nil, fmt.Errorf("JSON编码失败: %w", err)
 	}
-	
+
 	// 使用 NewToolResultText 创建结果
 	return mcp.NewToolResultText(string(jsonBytes)), nil
-} 
+}

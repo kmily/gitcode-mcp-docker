@@ -8,21 +8,21 @@ import (
 
 // Issue 表示Issue信息
 type Issue struct {
-	ID          int       `json:"id"`
-	Number      int       `json:"number"`
-	Title       string    `json:"title"`
-	Body        string    `json:"body"`
-	State       string    `json:"state"`
-	URL         string    `json:"url"`
-	HTMLURL     string    `json:"html_url"`
-	User        User      `json:"user"`
-	CreatedAt   string    `json:"created_at"`
-	UpdatedAt   string    `json:"updated_at"`
-	ClosedAt    string    `json:"closed_at"`
-	Labels      []Label   `json:"labels"`
-	Assignees   []User    `json:"assignees"`
-	Comments    int       `json:"comments"`
-	PullRequest *PRRef    `json:"pull_request,omitempty"`
+	ID          int     `json:"id"`
+	Number      int     `json:"number"`
+	Title       string  `json:"title"`
+	Body        string  `json:"body"`
+	State       string  `json:"state"`
+	URL         string  `json:"url"`
+	HTMLURL     string  `json:"html_url"`
+	User        User    `json:"user"`
+	CreatedAt   string  `json:"created_at"`
+	UpdatedAt   string  `json:"updated_at"`
+	ClosedAt    string  `json:"closed_at"`
+	Labels      []Label `json:"labels"`
+	Assignees   []User  `json:"assignees"`
+	Comments    int     `json:"comments"`
+	PullRequest *PRRef  `json:"pull_request,omitempty"`
 }
 
 // PRRef 表示与Issue关联的PR引用
@@ -71,12 +71,12 @@ func (api *IssueAPI) ListIssues(owner, repo string) ([]Issue, error) {
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var issues []Issue
 	if err := json.Unmarshal(resp, &issues); err != nil {
 		return nil, fmt.Errorf("解析Issues列表失败: %w", err)
 	}
-	
+
 	return issues, nil
 }
 
@@ -87,12 +87,12 @@ func (api *IssueAPI) GetIssue(owner, repo string, issueNumber int) (*Issue, erro
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var issue Issue
 	if err := json.Unmarshal(resp, &issue); err != nil {
 		return nil, fmt.Errorf("解析Issue详情失败: %w", err)
 	}
-	
+
 	return &issue, nil
 }
 
@@ -103,17 +103,17 @@ func (api *IssueAPI) CreateIssue(owner, repo, title, body string) (*Issue, error
 		Title: title,
 		Body:  body,
 	}
-	
+
 	resp, err := api.Client.POST(path, nil, options)
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var issue Issue
 	if err := json.Unmarshal(resp, &issue); err != nil {
 		return nil, fmt.Errorf("解析新Issue信息失败: %w", err)
 	}
-	
+
 	return &issue, nil
 }
 
@@ -124,12 +124,12 @@ func (api *IssueAPI) UpdateIssue(owner, repo string, issueNumber int, options Up
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var issue Issue
 	if err := json.Unmarshal(resp, &issue); err != nil {
 		return nil, fmt.Errorf("解析更新后的Issue信息失败: %w", err)
 	}
-	
+
 	return &issue, nil
 }
 
@@ -154,12 +154,12 @@ func (api *IssueAPI) ListComments(owner, repo string, issueNumber int) ([]Commen
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var comments []Comment
 	if err := json.Unmarshal(resp, &comments); err != nil {
 		return nil, fmt.Errorf("解析评论列表失败: %w", err)
 	}
-	
+
 	return comments, nil
 }
 
@@ -169,17 +169,17 @@ func (api *IssueAPI) AddComment(owner, repo string, issueNumber int, body string
 	options := map[string]string{
 		"body": body,
 	}
-	
+
 	resp, err := api.Client.POST(path, nil, options)
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var comment Comment
 	if err := json.Unmarshal(resp, &comment); err != nil {
 		return nil, fmt.Errorf("解析新评论信息失败: %w", err)
 	}
-	
+
 	return &comment, nil
 }
 
@@ -189,17 +189,17 @@ func (api *IssueAPI) EditComment(owner, repo string, commentID int, body string)
 	options := map[string]string{
 		"body": body,
 	}
-	
+
 	resp, err := api.Client.PATCH(path, nil, options)
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var comment Comment
 	if err := json.Unmarshal(resp, &comment); err != nil {
 		return nil, fmt.Errorf("解析更新后的评论信息失败: %w", err)
 	}
-	
+
 	return &comment, nil
 }
 
@@ -217,12 +217,12 @@ func (api *IssueAPI) ListLabels(owner, repo string) ([]Label, error) {
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var labels []Label
 	if err := json.Unmarshal(resp, &labels); err != nil {
 		return nil, fmt.Errorf("解析标签列表失败: %w", err)
 	}
-	
+
 	return labels, nil
 }
 
@@ -233,12 +233,12 @@ func (api *IssueAPI) GetIssueLabels(owner, repo string, issueNumber int) ([]Labe
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var labels []Label
 	if err := json.Unmarshal(resp, &labels); err != nil {
 		return nil, fmt.Errorf("解析Issue标签失败: %w", err)
 	}
-	
+
 	return labels, nil
 }
 
@@ -249,12 +249,12 @@ func (api *IssueAPI) AddLabelsToIssue(owner, repo string, issueNumber int, label
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var resultLabels []Label
 	if err := json.Unmarshal(resp, &resultLabels); err != nil {
 		return nil, fmt.Errorf("解析添加标签结果失败: %w", err)
 	}
-	
+
 	return resultLabels, nil
 }
 
@@ -271,20 +271,20 @@ func (api *IssueAPI) SearchIssues(query string) ([]Issue, error) {
 	// 这里提供一个便捷方法
 	values := url.Values{}
 	values.Set("q", query)
-	
+
 	resp, err := api.Client.GET("/search/issues", values)
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var searchResult struct {
 		TotalCount int     `json:"total_count"`
 		Items      []Issue `json:"items"`
 	}
-	
+
 	if err := json.Unmarshal(resp, &searchResult); err != nil {
 		return nil, fmt.Errorf("解析搜索结果失败: %w", err)
 	}
-	
+
 	return searchResult.Items, nil
-} 
+}

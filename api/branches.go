@@ -19,8 +19,8 @@ type CommitInfo struct {
 	Message   string `json:"message"`
 	Timestamp string `json:"timestamp"`
 	URL       string `json:"url"`
-	Author    Author  `json:"author"`
-	Committer Author  `json:"committer"`
+	Author    Author `json:"author"`
+	Committer Author `json:"committer"`
 }
 
 // Author 表示提交作者信息
@@ -43,12 +43,12 @@ func (api *BranchAPI) ListBranches(owner, repo string) ([]Branch, error) {
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var branches []Branch
 	if err := json.Unmarshal(resp, &branches); err != nil {
 		return nil, fmt.Errorf("解析分支列表失败: %w", err)
 	}
-	
+
 	return branches, nil
 }
 
@@ -59,12 +59,12 @@ func (api *BranchAPI) GetBranch(owner, repo, branch string) (*Branch, error) {
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var branchInfo Branch
 	if err := json.Unmarshal(resp, &branchInfo); err != nil {
 		return nil, fmt.Errorf("解析分支详情失败: %w", err)
 	}
-	
+
 	return &branchInfo, nil
 }
 
@@ -75,17 +75,17 @@ func (api *BranchAPI) CreateBranch(owner, repo, branch, ref string) (*Branch, er
 		BranchName: branch,
 		Ref:        ref,
 	}
-	
+
 	resp, err := api.Client.POST(path, nil, options)
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var branchInfo Branch
 	if err := json.Unmarshal(resp, &branchInfo); err != nil {
 		return nil, fmt.Errorf("解析新分支信息失败: %w", err)
 	}
-	
+
 	return &branchInfo, nil
 }
 
@@ -117,12 +117,12 @@ func (api *BranchAPI) GetProtection(owner, repo, branch string) (map[string]inte
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var protection map[string]interface{}
 	if err := json.Unmarshal(resp, &protection); err != nil {
 		return nil, fmt.Errorf("解析分支保护规则失败: %w", err)
 	}
-	
+
 	return protection, nil
 }
 
@@ -132,7 +132,7 @@ func (api *BranchAPI) IsBranchProtected(owner, repo, branch string) (bool, error
 	if err != nil {
 		return false, err
 	}
-	
+
 	return branchInfo.Protected, nil
 }
 
@@ -143,20 +143,20 @@ func (api *BranchAPI) MergeBranch(owner, repo, base, head string, message string
 		"base": base,
 		"head": head,
 	}
-	
+
 	if message != "" {
 		options["commit_message"] = message
 	}
-	
+
 	resp, err := api.Client.POST(path, nil, options)
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var result map[string]interface{}
 	if err := json.Unmarshal(resp, &result); err != nil {
 		return nil, fmt.Errorf("解析合并结果失败: %w", err)
 	}
-	
+
 	return result, nil
-} 
+}

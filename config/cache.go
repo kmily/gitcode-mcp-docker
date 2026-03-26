@@ -22,7 +22,7 @@ type CacheManager struct {
 func NewCacheManager() *CacheManager {
 	// 使用5分钟的固定TTL
 	cacheTTL := 5 * time.Minute
-	
+
 	return &CacheManager{
 		items: make(map[string]*CacheItem),
 		ttl:   cacheTTL,
@@ -33,13 +33,13 @@ func NewCacheManager() *CacheManager {
 func (c *CacheManager) Set(key string, value interface{}) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	
+
 	expiration := time.Now().Add(c.ttl)
 	item := &CacheItem{
 		Value:      value,
 		Expiration: expiration,
 	}
-	
+
 	// 添加新的缓存项
 	c.items[key] = item
 }
@@ -48,17 +48,17 @@ func (c *CacheManager) Set(key string, value interface{}) {
 func (c *CacheManager) Get(key string) (interface{}, bool) {
 	c.mu.RLock()
 	defer c.mu.RUnlock()
-	
+
 	item, found := c.items[key]
 	if !found {
 		return nil, false
 	}
-	
+
 	// 如果已过期，则返回未找到
 	if time.Now().After(item.Expiration) {
 		return nil, false
 	}
-	
+
 	return item.Value, true
 }
 
@@ -66,7 +66,7 @@ func (c *CacheManager) Get(key string) (interface{}, bool) {
 func (c *CacheManager) Delete(key string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	
+
 	delete(c.items, key)
 }
 
@@ -74,7 +74,7 @@ func (c *CacheManager) Delete(key string) {
 func (c *CacheManager) Clear() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	
+
 	c.items = make(map[string]*CacheItem)
 }
 
@@ -84,4 +84,4 @@ var GlobalCache *CacheManager
 // 初始化缓存管理器
 func InitCache() {
 	GlobalCache = NewCacheManager()
-} 
+}

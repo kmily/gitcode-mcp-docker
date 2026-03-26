@@ -53,7 +53,7 @@ func Init() error {
 			GlobalConfig.MCPSSEPort = port
 		}
 	}
-	
+
 	if apiTimeout := os.Getenv("API_TIMEOUT"); apiTimeout != "" {
 		if timeout, err := strconv.Atoi(apiTimeout); err == nil {
 			GlobalConfig.APITimeout = timeout
@@ -77,4 +77,4 @@ func validateConfig() error {
 	}
 
 	return nil
-} 
+}

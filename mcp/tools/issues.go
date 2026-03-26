@@ -6,7 +6,7 @@ import (
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
-	
+
 	"github.com/gitcode-org-com/gitcode-mcp/api"
 )
 
@@ -27,14 +27,14 @@ func AddIssueTools(s *server.MCPServer, apiClient *api.GitCodeAPI) {
 	s.AddTool(listIssuesTool, func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		owner, _ := request.Params.Arguments["owner"].(string)
 		repo, _ := request.Params.Arguments["repo"].(string)
-		
+
 		issues, err := apiClient.Issues.ListIssues(owner, repo)
 		if err != nil {
 			return nil, fmt.Errorf("获取Issues列表失败: %w", err)
 		}
 		return FormatJSONResult(issues)
 	})
-	
+
 	// 获取Issue
 	getIssueTool := mcp.NewTool("get_issue",
 		mcp.WithDescription("获取特定Issue的详细信息"),
@@ -55,14 +55,14 @@ func AddIssueTools(s *server.MCPServer, apiClient *api.GitCodeAPI) {
 		owner, _ := request.Params.Arguments["owner"].(string)
 		repo, _ := request.Params.Arguments["repo"].(string)
 		issueNumber, _ := request.Params.Arguments["issue_number"].(float64)
-		
+
 		issue, err := apiClient.Issues.GetIssue(owner, repo, int(issueNumber))
 		if err != nil {
 			return nil, fmt.Errorf("获取Issue详情失败: %w", err)
 		}
 		return FormatJSONResult(issue)
 	})
-	
+
 	// 创建Issue
 	createIssueTool := mcp.NewTool("create_issue",
 		mcp.WithDescription("创建新Issue"),
@@ -87,11 +87,11 @@ func AddIssueTools(s *server.MCPServer, apiClient *api.GitCodeAPI) {
 		repo, _ := request.Params.Arguments["repo"].(string)
 		title, _ := request.Params.Arguments["title"].(string)
 		body, _ := request.Params.Arguments["body"].(string)
-		
+
 		issue, err := apiClient.Issues.CreateIssue(owner, repo, title, body)
 		if err != nil {
 			return nil, fmt.Errorf("创建Issue失败: %w", err)
 		}
 		return FormatJSONResult(issue)
 	})
-} 
+}

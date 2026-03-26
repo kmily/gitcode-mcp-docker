@@ -11,19 +11,19 @@ import (
 	"net/http"
 	"net/url"
 	"time"
-	
+
 	"github.com/gitcode-org-com/gitcode-mcp/config"
 )
 
 // 错误类型
 var (
-	ErrAuthFailed      = errors.New("认证失败")
+	ErrAuthFailed       = errors.New("认证失败")
 	ErrPermissionDenied = errors.New("权限不足")
-	ErrNotFound        = errors.New("资源不存在")
-	ErrValidation      = errors.New("参数验证失败")
-	ErrRateLimit       = errors.New("API请求频率限制")
-	ErrServer          = errors.New("服务器错误")
-	ErrUnknown         = errors.New("未知错误")
+	ErrNotFound         = errors.New("资源不存在")
+	ErrValidation       = errors.New("参数验证失败")
+	ErrRateLimit        = errors.New("API请求频率限制")
+	ErrServer           = errors.New("服务器错误")
+	ErrUnknown          = errors.New("未知错误")
 )
 
 // APIError 表示API错误
@@ -45,17 +45,17 @@ func (e *APIError) Unwrap() error {
 
 // GitCodeAPI 表示GitCode API客户端
 type GitCodeAPI struct {
-	Token       string
-	BaseURL     string
-	Timeout     time.Duration
-	HTTPClient  *http.Client
-	
+	Token      string
+	BaseURL    string
+	Timeout    time.Duration
+	HTTPClient *http.Client
+
 	// API子模块
-	Repos      *RepositoryAPI
-	Branches   *BranchAPI
-	Issues     *IssueAPI
-	Pulls      *PullRequestAPI
-	Search     *SearchAPI
+	Repos    *RepositoryAPI
+	Branches *BranchAPI
+	Issues   *IssueAPI
+	Pulls    *PullRequestAPI
+	Search   *SearchAPI
 }
 
 // NewGitCodeAPI 创建一个新的GitCode API客户端
@@ -67,37 +67,37 @@ func NewGitCodeAPI(token string) (*GitCodeAPI, error) {
 			return nil, errors.New("GitCode令牌未提供。请设置GITCODE_TOKEN环境变量或在初始化时提供token参数")
 		}
 	}
-	
+
 	timeout := time.Duration(config.GlobalConfig.APITimeout) * time.Second
 	baseURL := config.GlobalConfig.GitCodeAPIURL
-	
+
 	client := &GitCodeAPI{
-		Token:      token,
-		BaseURL:    baseURL,
-		Timeout:    timeout,
+		Token:   token,
+		BaseURL: baseURL,
+		Timeout: timeout,
 		HTTPClient: &http.Client{
 			Timeout: timeout,
 		},
 	}
-	
+
 	// 初始化API子模块
 	client.Repos = NewRepositoryAPI(client)
 	client.Branches = NewBranchAPI(client)
 	client.Issues = NewIssueAPI(client)
 	client.Pulls = NewPullRequestAPI(client)
 	client.Search = NewSearchAPI(client)
-	
+
 	return client, nil
 }
 
 // buildURL 构建完整的API URL
 func (c *GitCodeAPI) buildURL(path string, params url.Values) string {
 	u := fmt.Sprintf("%s%s", c.BaseURL, path)
-	
+
 	if params != nil && len(params) > 0 {
 		u = fmt.Sprintf("%s?%s", u, params.Encode())
 	}
-	
+
 	return u
 }
 
@@ -105,7 +105,7 @@ func (c *GitCodeAPI) buildURL(path string, params url.Values) string {
 func (c *GitCodeAPI) generateCacheKey(method, url string, body interface{}) string {
 	// 创建唯一的缓存键
 	key := fmt.Sprintf("%s:%s", method, url)
-	
+
 	// 如果有请求体，将其添加到键中
 	if body != nil {
 		jsonData, err := json.Marshal(body)
@@ -120,7 +120,7 @@ func (c *GitCodeAPI) generateCacheKey(method, url string, body interface{}) stri
 // Request 发送API请求
 func (c *GitCodeAPI) Request(method, path string, params url.Values, body interface{}) ([]byte, error) {
 	url := c.buildURL(path, params)
-	
+
 	// 对于GET请求，尝试从缓存获取
 	cacheKey := c.generateCacheKey(method, url, body)
 	if method == "GET" {
@@ -129,7 +129,7 @@ func (c *GitCodeAPI) Request(method, path string, params url.Values, body interf
 			return cachedData.([]byte), nil
 		}
 	}
-	
+
 	var bodyReader io.Reader
 	if body != nil {
 		jsonData, err := json.Marshal(body)
@@ -138,32 +138,32 @@ func (c *GitCodeAPI) Request(method, path string, params url.Values, body interf
 		}
 		bodyReader = bytes.NewBuffer(jsonData)
 	}
-	
+
 	req, err := http.NewRequest(method, url, bodyReader)
 	if err != nil {
 		return nil, fmt.Errorf("创建请求失败: %w", err)
 	}
-	
+
 	// 设置请求头
 	req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", c.Token))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", "GitCode-MCP-Go-Client/1.0.0")
-	
+
 	log.Printf("API请求: %s %s", method, url)
-	
+
 	resp, err := c.HTTPClient.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("HTTP请求失败: %w", err)
 	}
 	defer resp.Body.Close()
-	
+
 	// 读取响应体
 	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil, fmt.Errorf("读取响应体失败: %w", err)
 	}
-	
+
 	// 处理响应状态码
 	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
 		// 对于GET请求，缓存响应
@@ -172,7 +172,7 @@ func (c *GitCodeAPI) Request(method, path string, params url.Values, body interf
 		}
 		return respBody, nil
 	}
-	
+
 	// 解析错误信息
 	var errorMessage string
 	var errorResponse map[string]interface{}
@@ -185,7 +185,7 @@ func (c *GitCodeAPI) Request(method, path string, params url.Values, body interf
 	} else {
 		errorMessage = string(respBody)
 	}
-	
+
 	// 根据状态码创建特定错误
 	var apiErr *APIError
 	switch resp.StatusCode {
@@ -204,7 +204,7 @@ func (c *GitCodeAPI) Request(method, path string, params url.Values, body interf
 	default:
 		apiErr = &APIError{Code: resp.StatusCode, Message: errorMessage, Err: ErrUnknown}
 	}
-	
+
 	return nil, apiErr
 }
 
@@ -278,4 +278,4 @@ func NewPullRequestAPI(client *GitCodeAPI) *PullRequestAPI {
 
 func NewSearchAPI(client *GitCodeAPI) *SearchAPI {
 	return &SearchAPI{BaseAPI{Client: client}}
-} 
+}
