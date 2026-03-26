@@ -6,7 +6,7 @@ import (
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
-	
+
 	"github.com/gitcode-org-com/gitcode-mcp/api"
 )
 
@@ -27,14 +27,14 @@ func AddBranchTools(s *server.MCPServer, apiClient *api.GitCodeAPI) {
 	s.AddTool(listBranchesTool, func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		owner, _ := request.Params.Arguments["owner"].(string)
 		repo, _ := request.Params.Arguments["repo"].(string)
-		
+
 		branches, err := apiClient.Branches.ListBranches(owner, repo)
 		if err != nil {
 			return nil, fmt.Errorf("获取分支列表失败: %w", err)
 		}
 		return FormatJSONResult(branches)
 	})
-	
+
 	// 获取分支
 	getBranchTool := mcp.NewTool("get_branch",
 		mcp.WithDescription("获取特定分支的详细信息"),
@@ -55,14 +55,14 @@ func AddBranchTools(s *server.MCPServer, apiClient *api.GitCodeAPI) {
 		owner, _ := request.Params.Arguments["owner"].(string)
 		repo, _ := request.Params.Arguments["repo"].(string)
 		branch, _ := request.Params.Arguments["branch"].(string)
-		
+
 		branchInfo, err := apiClient.Branches.GetBranch(owner, repo, branch)
 		if err != nil {
 			return nil, fmt.Errorf("获取分支详情失败: %w", err)
 		}
 		return FormatJSONResult(branchInfo)
 	})
-	
+
 	// 创建分支
 	createBranchTool := mcp.NewTool("create_branch",
 		mcp.WithDescription("创建新分支"),
@@ -88,11 +88,11 @@ func AddBranchTools(s *server.MCPServer, apiClient *api.GitCodeAPI) {
 		repo, _ := request.Params.Arguments["repo"].(string)
 		branch, _ := request.Params.Arguments["branch"].(string)
 		ref, _ := request.Params.Arguments["ref"].(string)
-		
+
 		branchInfo, err := apiClient.Branches.CreateBranch(owner, repo, branch, ref)
 		if err != nil {
 			return nil, fmt.Errorf("创建分支失败: %w", err)
 		}
 		return FormatJSONResult(branchInfo)
 	})
-} 
+}

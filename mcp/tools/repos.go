@@ -6,7 +6,7 @@ import (
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
-	
+
 	"github.com/gitcode-org-com/gitcode-mcp/api"
 )
 
@@ -23,7 +23,7 @@ func AddRepositoryTools(s *server.MCPServer, apiClient *api.GitCodeAPI) {
 		}
 		return FormatJSONResult(repos)
 	})
-	
+
 	// 获取仓库
 	getRepoTool := mcp.NewTool("get_repository",
 		mcp.WithDescription("获取特定仓库的详细信息"),
@@ -39,14 +39,14 @@ func AddRepositoryTools(s *server.MCPServer, apiClient *api.GitCodeAPI) {
 	s.AddTool(getRepoTool, func(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		owner, _ := request.Params.Arguments["owner"].(string)
 		repo, _ := request.Params.Arguments["repo"].(string)
-		
+
 		repository, err := apiClient.Repos.GetRepo(owner, repo)
 		if err != nil {
 			return nil, fmt.Errorf("获取仓库详情失败: %w", err)
 		}
 		return FormatJSONResult(repository)
 	})
-	
+
 	// 创建仓库
 	createRepoTool := mcp.NewTool("create_repository",
 		mcp.WithDescription("创建新仓库"),
@@ -65,11 +65,11 @@ func AddRepositoryTools(s *server.MCPServer, apiClient *api.GitCodeAPI) {
 		name, _ := request.Params.Arguments["name"].(string)
 		description, _ := request.Params.Arguments["description"].(string)
 		private, _ := request.Params.Arguments["private"].(bool)
-		
+
 		repo, err := apiClient.Repos.CreateRepo(name, description, private)
 		if err != nil {
 			return nil, fmt.Errorf("创建仓库失败: %w", err)
 		}
 		return FormatJSONResult(repo)
 	})
-} 
+}

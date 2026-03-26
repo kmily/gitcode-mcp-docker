@@ -48,12 +48,12 @@ func (api *RepositoryAPI) ListUserRepos() ([]Repository, error) {
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var repos []Repository
 	if err := json.Unmarshal(resp, &repos); err != nil {
 		return nil, fmt.Errorf("解析仓库列表失败: %w", err)
 	}
-	
+
 	return repos, nil
 }
 
@@ -64,12 +64,12 @@ func (api *RepositoryAPI) GetRepo(owner, repo string) (*Repository, error) {
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var repository Repository
 	if err := json.Unmarshal(resp, &repository); err != nil {
 		return nil, fmt.Errorf("解析仓库详情失败: %w", err)
 	}
-	
+
 	return &repository, nil
 }
 
@@ -81,17 +81,17 @@ func (api *RepositoryAPI) CreateRepo(name, description string, private bool) (*R
 		Private:     private,
 		AutoInit:    true,
 	}
-	
+
 	resp, err := api.Client.POST("/user/repos", nil, options)
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var repo Repository
 	if err := json.Unmarshal(resp, &repo); err != nil {
 		return nil, fmt.Errorf("解析新仓库信息失败: %w", err)
 	}
-	
+
 	return &repo, nil
 }
 
@@ -102,12 +102,12 @@ func (api *RepositoryAPI) ListReposByOrg(org string) ([]Repository, error) {
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var repos []Repository
 	if err := json.Unmarshal(resp, &repos); err != nil {
 		return nil, fmt.Errorf("解析组织仓库列表失败: %w", err)
 	}
-	
+
 	return repos, nil
 }
 
@@ -118,12 +118,12 @@ func (api *RepositoryAPI) ListReposByUser(username string) ([]Repository, error)
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var repos []Repository
 	if err := json.Unmarshal(resp, &repos); err != nil {
 		return nil, fmt.Errorf("解析用户仓库列表失败: %w", err)
 	}
-	
+
 	return repos, nil
 }
 
@@ -141,12 +141,12 @@ func (api *RepositoryAPI) UpdateRepo(owner, repo string, options map[string]inte
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var repository Repository
 	if err := json.Unmarshal(resp, &repository); err != nil {
 		return nil, fmt.Errorf("解析更新后的仓库信息失败: %w", err)
 	}
-	
+
 	return &repository, nil
 }
 
@@ -156,17 +156,17 @@ func (api *RepositoryAPI) TransferRepo(owner, repo, newOwner string) (*Repositor
 	body := map[string]string{
 		"new_owner": newOwner,
 	}
-	
+
 	resp, err := api.Client.POST(path, nil, body)
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var repository Repository
 	if err := json.Unmarshal(resp, &repository); err != nil {
 		return nil, fmt.Errorf("解析转移后的仓库信息失败: %w", err)
 	}
-	
+
 	return &repository, nil
 }
 
@@ -177,12 +177,12 @@ func (api *RepositoryAPI) ListStargazers(owner, repo string) ([]User, error) {
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var users []User
 	if err := json.Unmarshal(resp, &users); err != nil {
 		return nil, fmt.Errorf("解析星标用户列表失败: %w", err)
 	}
-	
+
 	return users, nil
 }
 
@@ -211,6 +211,6 @@ func (api *RepositoryAPI) CheckIfStarred(owner, repo string) (bool, error) {
 		}
 		return false, err
 	}
-	
+
 	return true, nil
-} 
+}

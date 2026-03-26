@@ -45,7 +45,7 @@ func NewMCPServer(options MCPServerOptions) (*server.MCPServer, error) {
 	if options.TokenManager != nil {
 		token = options.TokenManager.GetToken()
 	}
-	
+
 	apiClient, err := api.NewGitCodeAPI(token)
 	if err != nil {
 		return nil, fmt.Errorf("创建API客户端失败: %w", err)
@@ -73,20 +73,20 @@ func Run(s *server.MCPServer, options MCPServerOptions) error {
 	case "sse":
 		address := fmt.Sprintf(":%d", options.ServerPort)
 		log.Printf("GitCode MCP服务器将在 http://localhost%s 上启动 (SSE模式)\n", address)
-		
+
 		// 创建SSE服务器
 		sseServer := server.NewSSEServer(s)
-		
+
 		// 设置HTTP服务器
 		httpServer := &http.Server{
 			Addr:    address,
 			Handler: sseServer,
 		}
-		
+
 		// 启动HTTP服务器
 		return httpServer.ListenAndServe()
 	default:
 		log.Println("GitCode MCP服务器已启动 (STDIO模式)")
 		return server.ServeStdio(s)
 	}
-} 
+}
